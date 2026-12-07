@@ -6420,9 +6420,17 @@
       "responseTime": 443,
       "error": null,
       "finalUrl": "https://www.moteisfortaleza.com/"
+    },
+    {
+      "timestamp": "2026-12-07T03:57:04.936Z",
+      "status": "up",
+      "statusCode": 308,
+      "responseTime": 273,
+      "error": null,
+      "finalUrl": "https://www.moteisfortaleza.com/"
     }
   ],
-  "uptimeCount": 793,
+  "uptimeCount": 794,
   "downCount": 10,
   "lastStatus": "up",
   "lastChanged": "2026-10-22T23:33:25.053Z",
