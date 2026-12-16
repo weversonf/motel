@@ -30,10 +30,9 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Configuracao administrativa (contem tokens/configuracoes internas): somente equipe autenticada le; admins escrevem.
+    // Configuracao administrativa (contem tokens/configuracoes internas): somente administradores leem e escrevem; recepcao usa endpoint filtrado no backend.
     match /config/motels {
-      allow read: if isStaff();
-      allow write: if isAdmin();
+      allow read, write: if isAdmin();
     }
 
     // Catalogo publico sanitizado (sem senhas, sem token_asaas, sem qtde).
@@ -44,12 +43,18 @@ service cloud.firestore {
 
     match /usuarios/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow write: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if isAdmin();
+      allow update: if isAdmin() || (
+        signedIn() &&
+        request.auth.uid == uid &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'ativo', 'motel', 'motelId', 'email'])
+      );
+      allow delete: if isSuperadmin();
     }
 
-    // Reservas: acesso restrito a equipe autenticada; o Chat usa endpoints serverless (/api/*).
+    // Reservas: acesso direto restrito a administradores; recepcao consulta e opera via endpoint serverless filtrado por motel.
     match /reservas/{document} {
-      allow read, create, update: if isStaff();
+      allow read, create, update: if isAdmin();
       allow delete: if isSuperadmin();
     }
 
@@ -59,7 +64,7 @@ service cloud.firestore {
     }
 
     match /estabelecimentos/{estabId} {
-      allow read: if isStaff();
+      allow read: if isAdmin();
       match /linktree/{linkId} {
         allow read: if true;
         allow write: if isAdmin();
@@ -69,7 +74,7 @@ service cloud.firestore {
         allow write: if isAdmin();
       }
       match /nps_respostas/{respId} {
-        allow read: if isStaff();
+        allow read: if isAdmin();
         allow create: if true;
         allow update, delete: if isAdmin();
       }
