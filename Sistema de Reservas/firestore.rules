@@ -30,9 +30,10 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Configuracao administrativa (contem tokens/configuracoes internas): somente admins.
+    // Configuracao administrativa (contem tokens/configuracoes internas): somente equipe autenticada le; admins escrevem.
     match /config/motels {
-      allow read, write: if isAdmin();
+      allow read: if isStaff();
+      allow write: if isAdmin();
     }
 
     // Catalogo publico sanitizado (sem senhas, sem token_asaas, sem qtde).
